@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METRI Platform App - Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, rgba(13, 83, 161, 0.8) 0%, rgba(220, 20, 60, 0.8) 50%, rgba(13, 83, 161, 0.8) 100%);
+            min-height: 100vh;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(13, 83, 161, 0.1) 0px,
+                    rgba(13, 83, 161, 0.1) 20px,
+                    rgba(220, 20, 60, 0.1) 20px,
+                    rgba(220, 20, 60, 0.1) 40px,
+                    rgba(13, 83, 161, 0.1) 40px,
+                    rgba(13, 83, 161, 0.1) 60px
+                );
+            animation: wave 4s ease-in-out infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        @keyframes wave {
+            0%, 100% {
+                transform: translateX(0) skewX(0deg);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translateX(-10px) skewX(2deg);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateX(0) skewX(0deg);
+                opacity: 0.4;
+            }
+            75% {
+                transform: translateX(10px) skewX(-2deg);
+                opacity: 0.5;
+            }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .role-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .role-card.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .role-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .event-calendar-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .calendar-title {
+            font-size: 2em;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calendar-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-day-header {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .calendar-day {
+            background: white;
+            padding: 10px 5px;
+            min-height: 80px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .calendar-day:hover {
+            background: #f0f8ff;
+        }
+        
+        .calendar-day.other-month {
+            background: #f5f5f5;
+            color: #999;
+        }
+        
+        .calendar-day.today {
+            background: #e8f5e8;
+            border: 2px solid #4CAF50;
+        }
+        
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .event-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin: 1px;
+            display: inline-block;
+        }
+        
+        .event-dot.training { background: #4CAF50; }
+        .event-dot.market { background: #2196F3; }
+        .event-dot.meeting { background: #FF9800; }
+        .event-dot.workshop { background: #9C27B0; }
+        
+        .upcoming-events {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .event-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .event-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .event-item.market { border-left-color: #2196F3; }
+        .event-item.meeting { border-left-color: #FF9800; }
+        .event-item.workshop { border-left-color: #9C27B0; }
+        
+        .event-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .event-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .event-date {
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .dashboard.active {
+            display: block;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .dashboard-title {
+            font-size: 2em;
+            color: #333;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .feature-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .feature-content {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #45a049;
+        }
+        
+        .btn-secondary {
+            background: #2196F3;
+        }
+        
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+        
+        .btn-warning {
+            background: #FF9800;
+        }
+        
+        .btn-warning:hover {
+            background: #F57C00;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        @media (max-width: 768px) {
+            .role-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .calendar-grid {
+                font-size: 0.8em;
+            }
+            
+            .calendar-day {
+                min-height: 60px;
+                padding: 5px 2px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 METRI Platform</h1>
+            <p>An Inclusive and Multi-stakeholder Platform to promote local resilience</p>
+        </div>
+        
+        <div class="role-selector">
+            <div class="role-card" onclick="selectRole('farmer')">
+                <div class="role-icon">👨‍🌾</div>
+                <h3>Farmer</h3>
+                <p>Access markets & resources</p>
+            </div>
+            <div class="role-card" onclick="selectRole('buyer')">
+                <div class="role-icon">🏢</div>
+                <h3>Buyer</h3>
+                <p>Source quality products</p>
+            </div>
+            <div class="role-card" onclick="selectRole('cso')">
+                <div class="role-icon">🤝</div>
+                <h3>CSO</h3>
+                <p>Monitor & support</p>
+            </div>
+            <div class="role-card" onclick="selectRole('individual')">
+                <div class="role-icon">👤</div>
+                <h3>Individual</h3>
+                <p>Learn & connect</p>
+            </div>
+        </div>
+        
+        <!-- Event Calendar Section -->
+        <div class="event-calendar-section">
+            <div class="calendar-header">
+                <h2 class="calendar-title">📅 Event Calendar</h2>
+                <div class="calendar-controls">
+                    <button class="btn btn-secondary" onclick="previousMonth()">← Previous</button>
+                    <span id="current-month" style="font-weight: bold; margin: 0 15px;">December 2024</span>
+                    <button class="btn btn-secondary" onclick="nextMonth()">Next →</button>
+                    <button class="btn" onclick="openModal('add-event-modal')">+ Add Event</button>
+                </div>
+            </div>
+            
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Calendar will be generated by JavaScript -->
+            </div>
+            
+            <div class="upcoming-events">
+                <h3>🔔 Upcoming Events</h3>
+                <div class="event-list">
+                    <div class="event-item training">
+                        <div class="event-info">
+                            <h4>🌱 Organic Farming Workshop</h4>
+                            <p>Learn sustainable farming techniques • Location: Community Center</p>
+                        </div>
+                        <div class="event-date">Dec 15</div>
+                    </div>
+                    <div class="event-item market">
+                        <div class="event-info">
+                            <h4>🛒 Weekly Market Day</h4>
+                            <p>Farmers market with fresh produce • Location: Town Square</p>
+                        </div>
+                        <div class="event-date">Dec 18</div>
+                    </div>
+                    <div class="event-item meeting">
+                        <div class="event-info">
+                            <h4>🤝 Cooperative Meeting</h4>
+                            <p>Monthly planning and coordination • Location: Village Hall</p>
+                        </div>
+                        <div class="event-date">Dec 20</div>
+                    </div>
+                    <div class="event-item workshop">
+                        <div class="event-info">
+                            <h4>💻 Digital Literacy Training</h4>
+                            <p>Learn mobile banking and digital tools • Location: Training Center</p>
+                        </div>
+                        <div class="event-date">Dec 22</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Farmer Dashboard -->
+        <div id="farmer-dashboard" class="dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">👨‍🌾 Farmer Dashboard</h2>
+                <div class="user-info">
+                    <span>Welcome, Sophea</span>
+                    <button class="btn btn-secondary" onclick="openModal('learning-modal')">📚 Learning Hub</button>
+                    <button class="btn" onclick="scrollToCalendar()">📅 Events</button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Active Crops</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$2,450</div>
+                    <div class="stat-label">Monthly Income</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Buyer Connections</div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 class="feature-title">🌱 Crop Management</h3>
+                    <div class="feature-content">
+                        <p>Track your crops, planting schedules, and harvest predictions</p>
+                        <button class="btn" onclick="showAlert('Crop Management', 'View planting calendar, track growth stages, and get harvest predictions.')">View Crops</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Add Crop', 'Add new crop with planting date and expected harvest.')">Add New Crop</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">🛒 Market Access</h3>
+                    <div class="feature-content">
+                        <p>Connect with buyers and view current market prices</p>
+                        <button class="btn" onclick="showAlert('Market Prices', 'Rice: $0.45/kg, Vegetables: $0.80/kg, Fruits: $1.20/kg')">Current Prices</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Find Buyers', 'Connect with 12 verified buyers in your area.')">Find Buyers</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">📱 Digital Wallet</h3>
+                    <div class="feature-content">
+                        <p>Manage payments and track your earnings</p>
+                        <button class="btn" onclick="showAlert('Wallet Balance', 'Current balance: $2,450. Recent transactions: +$300 (Rice sale), +$150 (Vegetable sale)')">View Balance</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Payment History', 'View all your payment transactions and earnings.')">Payment History</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">🎓 Training & Support</h3>
+                    <div class="feature-content">
+                        <p>Access agricultural training and expert advice</p>
+                        <button class="btn" onclick="openModal('learning-modal')">View Courses</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Expert Chat', 'Connect with agricultural experts for personalized advice.')">Ask Expert</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Buyer Dashboard -->
+        <div id="buyer-dashboard" class="dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">🏢 Buyer Dashboard</h2>
+                <div class="user-info">
+                    <span>Welcome, Green Valley Co.</span>
+                    <button class="btn btn-secondary" onclick="openModal('learning-modal')">📚 Learning Hub</button>
+                    <button class="btn" onclick="scrollToCalendar()">📅 Events</button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">45</div>
+                    <div class="stat-label">Supplier Farmers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$15,200</div>
+                    <div class="stat-label">Monthly Purchases</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Active Orders</div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 class="feature-title">🔍 Product Sourcing</h3>
+                    <div class="feature-content">
+                        <p>Find and connect with quality suppliers</p>
+                        <button class="btn" onclick="showAlert('Available Products', 'Rice: 500kg available, Vegetables: 200kg available, Fruits: 150kg available')">Browse Products</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Search Suppliers', 'Find farmers by location, crop type, and quality standards.')">Find Suppliers</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">📋 Order Management</h3>
+                    <div class="feature-content">
+                        <p>Track orders and manage deliveries</p>
+                        <button class="btn" onclick="showAlert('Active Orders', '8 orders in progress. 3 ready for pickup, 5 in transit.')">View Orders</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Create Order', 'Place new order with specific requirements and delivery schedule.')">Create Order</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">⭐ Quality Assurance</h3>
+                    <div class="feature-content">
+                        <p>Monitor product quality and supplier ratings</p>
+                        <button class="btn" onclick="showAlert('Quality Reports', 'Average quality score: 4.2/5. Recent inspections: 95% pass rate.')">Quality Reports</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Supplier Ratings', 'View detailed ratings and reviews for all suppliers.')">Supplier Ratings</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">💰 Payment System</h3>
+                    <div class="feature-content">
+                        <p>Secure payments and financial tracking</p>
+                        <button class="btn" onclick="showAlert('Payment Status', 'Pending payments: $3,200. Completed this month: $15,200')">Payment Status</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Financial Reports', 'Generate detailed financial reports and analytics.')">Financial Reports</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CSO Dashboard -->
+        <div id="cso-dashboard" class="dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">🤝 CSO Dashboard</h2>
+                <div class="user-info">
+                    <span>Welcome, Rural Development NGO</span>
+                    <button class="btn btn-secondary" onclick="openModal('learning-modal')">📚 Learning Hub</button>
+                    <button class="btn" onclick="scrollToCalendar()">📅 Events</button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">150</div>
+                    <div class="stat-label">Farmers Supported</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">25</div>
+                    <div class="stat-label">Active Programs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">85%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 class="feature-title">📊 Impact Monitoring</h3>
+                    <div class="feature-content">
+                        <p>Track program effectiveness and farmer outcomes</p>
+                        <button class="btn" onclick="showAlert('Impact Metrics', 'Income increase: 35%, Market access: +40%, Training completion: 78%')">View Metrics</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Generate Report', 'Create comprehensive impact assessment reports.')">Generate Report</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">📝 Data Collection</h3>
+                    <div class="feature-content">
+                        <p>Gather field data and farmer feedback</p>
+                        <button class="btn" onclick="showAlert('Survey Tools', 'Access mobile surveys and data collection forms.')">Survey Tools</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Field Reports', 'Submit and review field visit reports.')">Field Reports</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">🎯 Program Management</h3>
+                    <div class="feature-content">
+                        <p>Coordinate training programs and interventions</p>
+                        <button class="btn" onclick="showAlert('Active Programs', '25 programs running: Training (8), Market linkage (12), Financial literacy (5)')">View Programs</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Schedule Training', 'Plan and schedule new training sessions.')">Schedule Training</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">🤝 Stakeholder Coordination</h3>
+                    <div class="feature-content">
+                        <p>Facilitate connections between farmers and buyers</p>
+                        <button class="btn" onclick="showAlert('Network Map', 'View connections between 150 farmers and 20 buyers.')">Network Map</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Facilitate Meeting', 'Organize meetings between stakeholders.')">Facilitate Meeting</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Individual Dashboard -->
+        <div id="individual-dashboard" class="dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">👤 Individual Dashboard</h2>
+                <div class="user-info">
+                    <span>Welcome, Chenda</span>
+                    <button class="btn btn-secondary" onclick="openModal('learning-modal')">📚 Learning Hub</button>
+                    <button class="btn" onclick="scrollToCalendar()">📅 Events</button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Courses Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">25</div>
+                    <div class="stat-label">Community Connections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Events Attended</div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 class="feature-title">🌐 Community Network</h3>
+                    <div class="feature-content">
+                        <p>Connect with farmers, buyers, and other community members</p>
+                        <button class="btn" onclick="showAlert('Community Members', 'Connected to 25 community members: 15 farmers, 5 buyers, 3 CSOs, 2 individuals')">View Network</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Find People', 'Search for people by location, interests, or skills.')">Find People</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">🛍️ Local Marketplace</h3>
+                    <div class="feature-content">
+                        <p>Browse and purchase local products and services</p>
+                        <button class="btn" onclick="showAlert('Local Products', 'Available: Fresh vegetables, Rice, Handicrafts, Local services')">Browse Products</button>
+                        <button class="btn btn-secondary" onclick="showAlert('My Orders', 'Recent orders: 2kg rice, Local honey, Handmade basket')">My Orders</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">🤝 Skill Sharing</h3>
+                    <div class="feature-content">
+                        <p>Offer your skills or find services from others</p>
+                        <button class="btn" onclick="showAlert('My Skills', 'Your offered skills: English tutoring, Computer repair, Cooking classes')">My Skills</button>
+                        <button class="btn btn-secondary" onclick="showAlert('Find Services', 'Available services: Home repair, Transportation, Childcare')">Find Services</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3 class="feature-title">📅 Community Events</h3>
+                    <div class="feature-content">
+                        <p>Join workshops, training sessions, and community gatherings</p>
+                        <button class="btn" onclick="scrollToCalendar()">View Events</button>
+                        <button class="btn btn-secondary" onclick="showAlert('My Events', 'Registered for: Organic farming workshop, Digital literacy class, Community meeting')">My Events</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Learning Hub Modal -->
+    <div id="learning-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('learning-modal')">&times;</span>
+            <h2>📚 Learning Hub</h2>
+            <p>Comprehensive training resources and best practices for all registered users</p>
+            
+            <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                <h3>🎓 Training Courses</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px;">
+                    <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #4CAF50;">
+                        <h4>🌱 Agricultural Best Practices</h4>
+                        <p>Modern farming methods, sustainable agriculture, crop rotation</p>
+                        <button class="btn" onclick="showAlert('Course Content', 'Video tutorials: Soil preparation, Organic farming, Pest management')">View Materials</button>
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #4CAF50;">
+                        <h4>💼 Business & Financial Skills</h4>
+                        <p>Financial literacy, business planning, market analysis</p>
+                        <button class="btn" onclick="showAlert('Course Content', 'Video tutorials: Budget planning, Loan management, Market pricing')">View Materials</button>
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #4CAF50;">
+                        <h4>📱 Digital Technology</h4>
+                        <p>Mobile apps, digital payments, online marketing</p>
+                        <button class="btn" onclick="showAlert('Course Content', 'Video tutorials: Using mobile banking, Social media marketing, E-commerce basics')">View Materials</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Event Modal -->
+    <div id="add-event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-event-modal')">&times;</span>
+            <h2>📅 Add New Event</h2>
+            <form style="display: grid; gap: 15px; margin-top: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Event Title:</label>
+                    <input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" placeholder="Enter event title">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Event Type:</label>
+                    <select style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="training">🌱 Training</option>
+                        <option value="market">🛒 Market</option>
+                        <option value="meeting">🤝 Meeting</option>
+                        <option value="workshop">💻 Workshop</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Date:</label>
+                    <input type="date" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Location:</label>
+                    <input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" placeholder="Enter location">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Description:</label>
+                    <textarea style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; height: 80px;" placeholder="Enter event description"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-event-modal')">Cancel</button>
+                    <button type="button" class="btn" onclick="addEvent()">Add Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let currentRole = null;
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+        
+        const months = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        
+        const events = {
+            '2024-12-15': [{type: 'training', title: 'Organic Farming Workshop'}],
+            '2024-12-18': [{type: 'market', title: 'Weekly Market Day'}],
+            '2024-12-20': [{type: 'meeting', title: 'Cooperative Meeting'}],
+            '2024-12-22': [{type: 'workshop', title: 'Digital Literacy Training'}],
+            '2024-12-25': [{type: 'meeting', title: 'Holiday Celebration'}],
+            '2024-12-28': [{type: 'training', title: 'Sustainable Agriculture'}]
+        };
+        
+        function selectRole(role) {
+            // Remove active class from all role cards
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Hide all dashboards
+            document.querySelectorAll('.dashboard').forEach(dashboard => {
+                dashboard.classList.remove('active');
+            });
+            
+            // Activate selected role
+            event.target.closest('.role-card').classList.add('active');
+            document.getElementById(role + '-dashboard').classList.add('active');
+            
+            currentRole = role;
+        }
+        
+        function generateCalendar(month, year) {
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            
+            let html = '';
+            
+            // Day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const prevMonth = month === 0 ? 11 : month - 1;
+                const prevYear = month === 0 ? year - 1 : year;
+                const prevMonthDays = new Date(prevYear, prevMonth + 1, 0).getDate();
+                const dayNum = prevMonthDays - firstDay + i + 1;
+                html += `<div class="calendar-day other-month">
+                    <div class="day-number">${dayNum}</div>
+                </div>`;
+            }
+            
+            // Days of current month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = today.getDate() === day && today.getMonth() === month && today.getFullYear() === year;
+                const dayEvents = events[dateStr] || [];
+                
+                let eventDots = '';
+                dayEvents.forEach(event => {
+                    eventDots += `<span class="event-dot ${event.type}" title="${event.title}"></span>`;
+                });
+                
+                html += `<div class="calendar-day ${isToday ? 'today' : ''}" onclick="showDayEvents('${dateStr}')">
+                    <div class="day-number">${day}</div>
+                    <div>${eventDots}</div>
+                </div>`;
+            }
+            
+            // Fill remaining cells
+            const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+            const remainingCells = totalCells - (firstDay + daysInMonth);
+            for (let i = 1; i <= remainingCells; i++) {
+                html += `<div class="calendar-day other-month">
+                    <div class="day-number">${i}</div>
+                </div>`;
+            }
+            
+            document.getElementById('calendar-grid').innerHTML = html;
+            document.getElementById('current-month').textContent = `${months[month]} ${year}`;
+        }
+        
+        function previousMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar(currentMonth, currentYear);
+        }
+        
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar(currentMonth, currentYear);
+        }
+        
+        function showDayEvents(dateStr) {
+            const dayEvents = events[dateStr] || [];
+            if (dayEvents.length > 0) {
+                let eventList = dayEvents.map(event => `• ${event.title}`).join('\n');
+                showAlert(`Events on ${dateStr}`, eventList);
+            } else {
+                showAlert('No Events', `No events scheduled for ${dateStr}`);
+            }
+        }
+        
+        function addEvent() {
+            showAlert('Event Added', 'New event has been added to the calendar successfully!');
+            closeModal('add-event-modal');
+        }
+        
+        function scrollToCalendar() {
+            document.querySelector('.event-calendar-section').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+        
+        function showAlert(title, message) {
+            alert(title + '\n\n' + message);
+        }
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Initialize
+        window.onload = function() {
+            selectRole('farmer');
+            generateCalendar(currentMonth, currentYear);
+        }
+    </script>
+</body>
+</html>
